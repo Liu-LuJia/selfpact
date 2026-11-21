@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="54dp"
+    android:gravity="center_vertical"
+    android:orientation="horizontal">
+
+    <LinearLayout
+        android:id="@+id/widget_item_body"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="1"
+        android:gravity="center_vertical"
+        android:orientation="vertical"
+        android:paddingEnd="4dp">
+
+        <TextView
+            android:id="@+id/widget_item_title"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:text="承诺"
+            android:textSize="13sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/widget_item_subtitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:text="承诺 · 10-15 21:00"
+            android:textSize="10sp" />
+    </LinearLayout>
+
+    <ImageView
+        android:id="@+id/widget_item_positive"
+        android:layout_width="40dp"
+        android:layout_height="match_parent"
+        android:padding="9dp"
+        android:scaleType="centerInside"
+        android:src="@drawable/ic_widget_check" />
+
+    <ImageView
+        android:id="@+id/widget_item_negative"
+        android:layout_width="40dp"
+        android:layout_height="match_parent"
+        android:padding="9dp"
+        android:scaleType="centerInside"
+        android:src="@drawable/ic_widget_cancel" />
+</LinearLayout>

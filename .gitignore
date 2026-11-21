@@ -1,0 +1,35 @@
+# Local IDE and Gradle state
+.gradle/
+.kotlin/
+.idea/
+*.iml
+local.properties
+**/build/
+app/release/
+.cxx/
+.externalNativeBuild/
+
+# Build products and signing material
+*.apk
+*.aab
+*.apks
+*.jks
+*.keystore
+keystore.properties
+signing.properties
+
+# Local data, logs and credentials
+.env
+.env.*
+*.log
+*.db
+*.db-shm
+*.db-wal
+backups/
+exports/
+
+# OS and local agent files
+.DS_Store
+Thumbs.db
+.codex/
+.agents/

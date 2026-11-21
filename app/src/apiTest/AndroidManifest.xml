@@ -1,0 +1,7 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="com.vera.timebricks.scheduleapitest.permission.READ_SCHEDULE" />
+    <queries><provider android:authorities="com.vera.timebricks.scheduleapitest.schedule" /></queries>
+    <application>
+        <activity android:name="com.vera.selfpact.ApiAuthorizationProbeActivity" android:exported="false" />
+    </application>
+</manifest>
