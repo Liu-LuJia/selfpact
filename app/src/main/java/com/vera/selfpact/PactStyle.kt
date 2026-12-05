@@ -84,7 +84,7 @@ internal fun BubbleChoice(label: String, value: String, enabled: Boolean = true,
 @Composable
 internal fun DetailBubble(label: String, value: String) {
     Column(Modifier.fillMaxWidth().clip(MaterialTheme.shapes.medium)
-        .background(MaterialTheme.colorScheme.background).padding(10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        .background(MaterialTheme.colorScheme.background).padding(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Muted(label)
         Text(value, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface)
     }
@@ -100,9 +100,20 @@ internal fun PactDialogFrame(
         Surface(Modifier.padding(12.dp).widthIn(max = 380.dp).fillMaxWidth(),
             shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surface,
             contentColor = MaterialTheme.colorScheme.onSurface, tonalElevation = 0.dp, shadowElevation = 0.dp) {
-            Column(Modifier.heightIn(max = 680.dp).imePadding().verticalScroll(rememberScrollState()).padding(14.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp), content = content)
+            Column(Modifier.heightIn(max = 680.dp).imePadding().verticalScroll(rememberScrollState())
+                .padding(horizontal = 12.dp, vertical = 10.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp), content = content)
         }
+    }
+}
+
+// Keep Material buttons' touch targets; wrap actions on narrow screens or with large text.
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+internal fun PactDialogActions(content: @Composable () -> Unit) {
+    FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
+        verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        content()
     }
 }
 
@@ -117,15 +128,13 @@ internal fun PactAlertDialog(
 ) {
     PactDialogFrame(onDismissRequest) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             IconBubble(glyph, 30.dp)
             Box(Modifier.weight(1f)) { ProvideTextStyle(MaterialTheme.typography.titleLarge) { title() } }
         }
         ProvideTextStyle(MaterialTheme.typography.bodyLarge) { text() }
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End,
-            verticalAlignment = Alignment.CenterVertically) {
+        PactDialogActions {
             dismissButton?.invoke()
-            Spacer(Modifier.width(8.dp))
             confirmButton()
         }
     }

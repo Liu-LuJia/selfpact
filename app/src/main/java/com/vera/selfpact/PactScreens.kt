@@ -355,7 +355,7 @@ private fun PenaltyCard(a: AppearanceStore, r: Responsibility, now: Long, busy: 
 @Composable
 private fun DetailDialog(p: Pact?, r: Responsibility?, data: PactSnapshot, now: Long, busy: Boolean, close: () -> Unit, onAction: (String, String) -> Unit) {
     PactAlertDialog(onDismissRequest = close, title = { Text("详情") }, text = {
-        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             if (p != null) {
                 DetailBubble("承诺", pactCommitment(p))
                 if (p.notes.isNotBlank()) DetailBubble("备注", p.notes)
@@ -442,7 +442,7 @@ private fun RecordFacts(r: PactRecord) {
 @Composable
 private fun RecordDetail(r: PactRecord, close: () -> Unit) {
     PactAlertDialog(onDismissRequest = close, title = { Text(recordLabel(r.category), fontWeight = FontWeight.Bold) },
-        text = { Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        text = { Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             DetailBubble("承诺", recordCardTitle(r))
             if (r.notes.isNotBlank()) DetailBubble("备注", r.notes)
             RecordFacts(r)
@@ -462,7 +462,7 @@ private fun ActionConfirmation(action: String, busy: Boolean, close: () -> Unit,
         else -> "已有责任与记录保留。"
     }
     PactAlertDialog(onDismissRequest = { if (!busy) close() }, glyph = PactIcons.Cancel, title = { Text(title) }, text = {
-        Column(Modifier.heightIn(max = 400.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             if (message.isNotBlank()) Muted(message)
             EntryField("原因（必填）", text, !busy, { text = it.take(4000) })
             if (action == "breach") Row(Modifier.fillMaxWidth().clickable(enabled = !busy) { objective = !objective },
@@ -489,7 +489,7 @@ private fun DateTimeChoice(label: String, value: Long, enabled: Boolean = true, 
         val time = rememberTimePickerState(initial.get(Calendar.HOUR_OF_DAY), initial.get(Calendar.MINUTE), true)
         PactDialogFrame(onDismissRequest = { showing = false }) {
             DeadlineInput(label, date, time, true) { date = it }
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+            PactDialogActions {
                 TextButton(onClick = { showing = false }) { Text("取消") }
                 FilledTonalButton(onClick = {
                     onChange(combineDateAndTime(date, time.hour, time.minute)); showing = false

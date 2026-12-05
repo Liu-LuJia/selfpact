@@ -214,17 +214,19 @@ internal fun LocalDataSettings(a: AppearanceStore) {
     if (exportDialog) PactDialogFrame(onDismissRequest = { if (!busy) exportDialog = false }) {
         Text("导出记录", style = MaterialTheme.typography.titleLarge)
         ChoiceRow(listOf("TXT", "Markdown"), if (markdown) 1 else 0) { markdown = it == 1 }
-        EXPORT_CATEGORIES.forEach { category ->
-            Row(Modifier.fillMaxWidth().clickable {
-                chosen = if (category in chosen) chosen - category else chosen + category
-            }, verticalAlignment = Alignment.CenterVertically) {
-                Checkbox(checked = category in chosen, onCheckedChange = { checked ->
-                    chosen = if (checked) chosen + category else chosen - category
-                })
-                Text(exportLabels.getValue(category))
+        Column {
+            EXPORT_CATEGORIES.forEach { category ->
+                Row(Modifier.fillMaxWidth().clickable {
+                    chosen = if (category in chosen) chosen - category else chosen + category
+                }, verticalAlignment = Alignment.CenterVertically) {
+                    Checkbox(checked = category in chosen, onCheckedChange = { checked ->
+                        chosen = if (checked) chosen + category else chosen - category
+                    })
+                    Text(exportLabels.getValue(category))
+                }
             }
         }
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+        PactDialogActions {
             TextButton(onClick = { exportDialog = false }, enabled = !busy) { Text("取消") }
             FilledTonalButton(onClick = {
                 busy = true

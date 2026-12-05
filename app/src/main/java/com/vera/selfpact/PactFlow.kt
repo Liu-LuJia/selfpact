@@ -46,7 +46,7 @@ internal fun SettlementReminderSettings(a: AppearanceStore, reminders: Settlemen
             } }
             if (startMinute > endMinute) Muted("结束时间为次日。")
             if (error.isNotEmpty()) Text(error, color = MaterialTheme.colorScheme.error)
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+            PactDialogActions {
                 TextButton(onClick = { editing = false }) { Text("取消") }
                 FilledTonalButton(onClick = {
                     if (startMinute == endMinute) error = "开始和结束时间不能相同。"
@@ -224,7 +224,7 @@ internal fun NewPactWizard(
             }
         }
         if (validation.isNotEmpty()) Text(validation, color = MaterialTheme.colorScheme.error)
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+        PactDialogActions {
             TextButton(onClick = close, enabled = !busy) { Text("取消") }
             if (step == 2) TextButton(onClick = ::goBack, enabled = !busy) { Text("上一步") }
             FilledTonalButton(enabled = !busy, shape = MaterialTheme.shapes.medium, onClick = {

@@ -463,23 +463,25 @@ internal fun DailyReviewScreen(foreground:Boolean,balanced:Boolean=false) {
                 colors=DatePickerDefaults.colors(containerColor=MaterialTheme.colorScheme.surface))
         }
     }
-    if(message.isNotEmpty())AlertDialog(onDismissRequest={message=""},text={Text(message)},
+    if(message.isNotEmpty())PactAlertDialog(onDismissRequest={message=""},title={Text("提示")},text={Text(message)},
         confirmButton={TextButton(onClick={message=""}){Text("知道了")}})
     if(settle) {
         val groups=reviewPeriods(plans,marks)
-        AlertDialog(onDismissRequest={if(!loading)settle=false},title={Text("结算 $day")},
-            text={Column(Modifier.verticalScroll(rememberScrollState())) {
+        PactAlertDialog(onDismissRequest={if(!loading)settle=false},title={Text("结算 $day")},
+            text={Column(verticalArrangement=Arrangement.spacedBy(8.dp)) {
                 Text(groups.mapIndexed{i,g->"${listOf("上午","下午","晚上")[i]}：${if(g.isEmpty())"无违约" else "违约 1 次"}"}.joinToString("\n"))
-                Text("跨时段未履约按覆盖时段计入。",fontSize=11.sp)
+                Text("跨时段未履约按覆盖时段计入。",style=MaterialTheme.typography.bodyMedium)
                 if(groups.any{it.isNotEmpty()}) {
-                    Text("登记到长期合约",fontSize=12.sp)
-                    choices.forEach{p->
-                        Row(Modifier.fillMaxWidth().clickable{pactId=p.id},verticalAlignment=Alignment.CenterVertically) {
-                            RadioButton(selected=p.id==pactId,onClick={pactId=p.id});Text(p.title)
+                    Text("登记到长期合约",style=MaterialTheme.typography.bodyMedium)
+                    Column {
+                        choices.forEach{p->
+                            Row(Modifier.fillMaxWidth().clickable{pactId=p.id},verticalAlignment=Alignment.CenterVertically) {
+                                RadioButton(selected=p.id==pactId,onClick={pactId=p.id});Text(p.title)
+                            }
                         }
                     }
                     if(choices.isEmpty())Text("请先在合约页新建长期承诺和处罚。")
-                    OutlinedTextField(value=reason,onValueChange={reason=it.take(3000)},label={Text("违约原因")})
+                    OutlinedTextField(value=reason,onValueChange={reason=it.take(3000)},label={Text("违约原因")},modifier=Modifier.fillMaxWidth())
                 }
             }},
             confirmButton={TextButton(enabled=ready&&!loading&&(groups.all{it.isEmpty()}||

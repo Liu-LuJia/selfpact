@@ -87,23 +87,24 @@ internal fun SettlementChecklistDialog(
     val items = store.items
     PactDialogFrame(onDismissRequest = defer) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             IconBubble(PactIcons.Clock, 30.dp)
             Text("结算提醒", style = MaterialTheme.typography.titleLarge)
         }
-        items.forEach { item ->
-            Row(Modifier.fillMaxWidth().clickable {
-                checked = if (item in checked) checked - item else checked + item
-            }.padding(vertical = 3.dp), verticalAlignment = Alignment.CenterVertically) {
-                Checkbox(checked = item in checked, onCheckedChange = { selected ->
-                    checked = if (selected) checked + item else checked - item
-                })
-                Text(item, style = MaterialTheme.typography.bodyLarge)
+        Column {
+            items.forEach { item ->
+                Row(Modifier.fillMaxWidth().clickable {
+                    checked = if (item in checked) checked - item else checked + item
+                }.heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Checkbox(checked = item in checked, onCheckedChange = { selected ->
+                        checked = if (selected) checked + item else checked - item
+                    })
+                    Text(item, style = MaterialTheme.typography.bodyLarge)
+                }
             }
         }
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
+        PactDialogActions {
             TextButton(onClick = defer) { Text("稍后") }
-            Spacer(Modifier.width(6.dp))
             FilledTonalButton(onClick = complete, enabled = checked.size == items.size,
                 shape = MaterialTheme.shapes.medium) { Text("结算") }
         }

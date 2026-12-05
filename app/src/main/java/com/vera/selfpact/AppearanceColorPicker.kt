@@ -88,7 +88,6 @@ internal fun AppearanceColorPicker(currentHex:String,onDismiss:()->Unit,onConfir
                 drawCircle(Color.White,radius=9.dp.toPx(),center=point,style=Stroke(2.dp.toPx()))
             }
         }
-        Spacer(Modifier.height(3.dp))
         Canvas(Modifier.fillMaxWidth().height(20.dp).clip(RoundedCornerShape(10.dp))
             .pointerInput(Unit){detectTapGestures{updateHue(it.x,size.width)}}
             .pointerInput(Unit){detectDragGestures{change,_->
@@ -122,7 +121,7 @@ internal fun AppearanceColorPicker(currentHex:String,onDismiss:()->Unit,onConfir
                 }
             }
         }
-        Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.End) {
+        PactDialogActions {
             TextButton(onClick=onDismiss){Text("取消")}
             TextButton(enabled=isValid,onClick={onConfirm("#"+hexInput.uppercase(Locale.ROOT))}){Text("确定")}
         }
