@@ -31,7 +31,6 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.util.Calendar
 
 @Composable
 internal fun LedgerApp(a: AppearanceStore, foreground: Boolean, notificationOpen: NotificationOpen? = null) {
@@ -478,16 +477,6 @@ private fun ActionConfirmation(action: String, busy: Boolean, close: () -> Unit,
     }, dismissButton = { TextButton(onClick = close, enabled = !busy) { Text("取消") } })
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun DateTimeChoice(label: String, value: Long, enabled: Boolean = true, onChange: (Long) -> Unit) {
-    val calendar = remember(value) { Calendar.getInstance().apply { timeInMillis = value } }
-    val minutes = calendar.get(Calendar.HOUR_OF_DAY) * 60 + calendar.get(Calendar.MINUTE)
-    DeadlineInput(label, value, minutes, enabled,
-        onMinutes = { onChange(combineDateAndTime(value, it / 60, it % 60)) },
-        onDate = { onChange(combineDateAndTime(it, minutes / 60, minutes % 60)) })
-}
-
 @Composable
 internal fun EntryField(label: String, value: String, enabled: Boolean, onChange: (String) -> Unit, single: Boolean = false) {
     TextField(value = value, onValueChange = onChange, enabled = enabled, singleLine = single,
@@ -525,9 +514,9 @@ private fun ContractEditor(
                 PactPageHeader("修约", onBack = close, backEnabled = !busy)
                 Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(14.dp)) {
                     EntryField("承诺", standard, !busy, { standard = it.take(4000) })
-                    DateTimeChoice("承诺截止", due, !busy) { due = it }
+                    DeadlineInput("承诺截止", due, !busy) { due = it }
                     EntryField("处罚", text, !busy, { text = it.take(4000) })
-                    DateTimeChoice("处罚截止", penaltyDue, !busy) { penaltyDue = it }
+                    DeadlineInput("处罚截止", penaltyDue, !busy) { penaltyDue = it }
                     EntryField("修约原因", reason, !busy, { reason = it.take(4000) })
                     Muted("原约定与修约经过会保留。")
                 }

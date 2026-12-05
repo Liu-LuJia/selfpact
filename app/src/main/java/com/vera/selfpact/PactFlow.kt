@@ -1,10 +1,11 @@
 package com.vera.selfpact
 
 import android.content.Context
+import androidx.compose.foundation.background
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -13,13 +14,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
-import java.time.Instant
-import java.time.ZoneId
-import java.time.ZoneOffset
 import java.util.Calendar
 import java.util.UUID
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun SettlementReminderSettings(a: AppearanceStore, reminders: SettlementReminderStore) {
     var editing by rememberSaveable { mutableStateOf(false) }
@@ -124,39 +121,6 @@ internal fun combineDateAndTime(date: Long, hour: Int, minute: Int): Long = Cale
     set(Calendar.SECOND, 0); set(Calendar.MILLISECOND, 0)
 }.timeInMillis
 
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-internal fun DeadlineInput(label: String, date: Long, minutes: Int, enabled: Boolean,
-                          onMinutes: (Int) -> Unit, onDate: (Long) -> Unit) {
-    var calendarOpen by rememberSaveable { mutableStateOf(false) }
-    TimeWheelField(label, minutes, onMinutes, enabled, dateButton = {
-        TextButton(enabled = enabled, onClick = { calendarOpen = true },
-            contentPadding = PaddingValues(horizontal = 6.dp)) {
-            Text(pactTime(date).take(10))
-        }
-    })
-    if (calendarOpen) {
-        // Material date pickers use UTC midnight for the selected calendar day.
-        val initial = remember { Instant.ofEpochMilli(date).atZone(ZoneId.systemDefault()).toLocalDate()
-            .atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli() }
-        val state = rememberDatePickerState(initialSelectedDateMillis = initial)
-        val colors = DatePickerDefaults.colors(containerColor = MaterialTheme.colorScheme.surface)
-        DatePickerDialog(onDismissRequest = { calendarOpen = false }, shape = MaterialTheme.shapes.large,
-            tonalElevation = 0.dp, colors = colors,
-            confirmButton = { TextButton(enabled = state.selectedDateMillis != null, onClick = {
-                state.selectedDateMillis?.let { millis ->
-                    val day = Instant.ofEpochMilli(millis).atZone(ZoneOffset.UTC).toLocalDate()
-                    onDate(day.atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli())
-                }
-                calendarOpen = false
-            }) { Text("确定") } },
-            dismissButton = { TextButton(onClick = { calendarOpen = false }) { Text("取消") } }) {
-            DatePicker(state = state, title = null, showModeToggle = false, colors = colors)
-        }
-    }
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun NewPactWizard(
     busy: Boolean, close: () -> Unit,
@@ -172,21 +136,15 @@ internal fun NewPactWizard(
     val endToday = remember { combineDateAndTime(minuteNow(), 23, 59) }
     val initialDue = remember { draft.getLong("due", (minuteNow() + HOUR_MS).coerceAtMost(endToday)) }
     val initialPenalty = remember { draft.getLong("penaltyDue", endToday) }
-    val taskCalendar = remember { Calendar.getInstance().apply { timeInMillis = initialDue } }
-    val penaltyCalendar = remember { Calendar.getInstance().apply { timeInMillis = initialPenalty } }
     var step by rememberSaveable { mutableStateOf(draft.getInt("wizardStep", 1).coerceIn(1, 2)) }
     var title by rememberSaveable { mutableStateOf(draft.getString("title", "").orEmpty()) }
     var text by rememberSaveable { mutableStateOf(draft.getString("text", "").orEmpty()) }
     var notes by rememberSaveable { mutableStateOf(draft.getString("notes", "").orEmpty()) }
     var longTerm by rememberSaveable { mutableStateOf(draft.getBoolean("longTerm", false)) }
     var hours by rememberSaveable { mutableStateOf(draft.getString("hours", "24").orEmpty()) }
-    var date by rememberSaveable { mutableStateOf(initialDue) }
-    var penaltyDate by rememberSaveable { mutableStateOf(initialPenalty) }
+    var due by rememberSaveable { mutableLongStateOf(initialDue / MINUTE_MS * MINUTE_MS) }
+    var penaltyDue by rememberSaveable { mutableLongStateOf(initialPenalty / MINUTE_MS * MINUTE_MS) }
     var validation by remember { mutableStateOf("") }
-    var taskTime by rememberSaveable { mutableIntStateOf(taskCalendar.get(Calendar.HOUR_OF_DAY) * 60 + taskCalendar.get(Calendar.MINUTE)) }
-    var penaltyTime by rememberSaveable { mutableIntStateOf(penaltyCalendar.get(Calendar.HOUR_OF_DAY) * 60 + penaltyCalendar.get(Calendar.MINUTE)) }
-    val due = combineDateAndTime(date, taskTime / 60, taskTime % 60)
-    val penaltyDue = combineDateAndTime(penaltyDate, penaltyTime / 60, penaltyTime % 60)
     LaunchedEffect(title, text, notes, longTerm, hours, due, penaltyDue, step, busy) {
         if (!busy) draft.edit().putString("title", title).putString("standard", title)
             .putString("notes", notes).putString("text", text).putBoolean("longTerm", longTerm).putString("hours", hours)
@@ -200,15 +158,30 @@ internal fun NewPactWizard(
                 modifier = Modifier.weight(1f))
             Muted("$step / 2")
         }
+        Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            for (segment in 1..2) {
+                val color = if (segment <= step) MaterialTheme.colorScheme.primary
+                    else MaterialTheme.colorScheme.outlineVariant
+                Spacer(Modifier.weight(1f).height(2.dp).background(color, MaterialTheme.shapes.small))
+            }
+        }
         if (step == 1) {
             EntryField("承诺", title, !busy, { title = it.take(120) })
             EntryField("备注（选填）", notes, !busy, { notes = it.take(4000) })
-            Row(Modifier.fillMaxWidth().clickable(enabled = !busy) { longTerm = !longTerm },
-                verticalAlignment = Alignment.CenterVertically) {
-                Text("长期合约", modifier = Modifier.weight(1f))
-                Switch(checked = longTerm, onCheckedChange = { longTerm = it }, enabled = !busy)
+            Surface(shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.primaryContainer) {
+                Column(Modifier.padding(horizontal = 12.dp)) {
+                    Row(Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                        .toggleable(value = longTerm, enabled = !busy, role = Role.Switch,
+                            onValueChange = { longTerm = it }), verticalAlignment = Alignment.CenterVertically) {
+                        Text("长期合约", modifier = Modifier.weight(1f))
+                        Switch(checked = longTerm, onCheckedChange = null, enabled = !busy)
+                    }
+                    if (!longTerm) {
+                        HorizontalDivider()
+                        DeadlineInput("承诺截止", due, !busy) { due = it }
+                    }
+                }
             }
-            if (!longTerm) key("task-deadline") { DeadlineInput("承诺截止", date, taskTime, !busy, { taskTime = it }) { date = it } }
         } else {
             EntryField("处罚", text, !busy, { text = it.take(4000) })
             if (longTerm) {
@@ -216,14 +189,14 @@ internal fun NewPactWizard(
                     { hours = it.filter(Char::isDigit).take(3) }, single = true)
                 Muted("登记违约后起算，1～720 小时。")
             } else key("penalty-deadline") {
-                DeadlineInput("处罚截止", penaltyDate, penaltyTime, !busy, { penaltyTime = it }) { penaltyDate = it }
+                DeadlineInput("处罚截止", penaltyDue, !busy) { penaltyDue = it }
             }
         }
         if (validation.isNotEmpty()) Text(validation, color = MaterialTheme.colorScheme.error)
         PactDialogActions {
             TextButton(onClick = close, enabled = !busy) { Text("取消") }
             if (step == 2) TextButton(onClick = ::goBack, enabled = !busy) { Text("上一步") }
-            FilledTonalButton(enabled = !busy, shape = MaterialTheme.shapes.medium, onClick = {
+            Button(enabled = !busy, shape = MaterialTheme.shapes.medium, onClick = {
                 validation = when {
                     title.isBlank() -> "请填写承诺。"
                     !longTerm && due <= minuteNow() -> "承诺截止须晚于现在。"

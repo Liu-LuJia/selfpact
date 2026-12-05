@@ -1,7 +1,6 @@
 package com.vera.selfpact
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -62,22 +61,6 @@ internal fun IconBubble(icon: ImageVector, size: Dp = 44.dp) {
         contentAlignment = Alignment.Center) {
         Icon(icon, contentDescription = null, modifier = Modifier.size(size * .56f),
             tint = MaterialTheme.colorScheme.onPrimaryContainer)
-    }
-}
-
-@Composable
-internal fun BubbleChoice(label: String, value: String, enabled: Boolean = true, onClick: () -> Unit) {
-    Row(Modifier.fillMaxWidth().clip(MaterialTheme.shapes.medium)
-        .background(MaterialTheme.colorScheme.background).clickable(enabled = enabled, onClick = onClick)
-        .padding(horizontal = 12.dp, vertical = 10.dp),
-        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        IconBubble(PactIcons.Clock, 28.dp)
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Muted(label)
-            Text(value, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface)
-        }
-        Icon(PactIcons.Chevron, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.size(20.dp))
     }
 }
 

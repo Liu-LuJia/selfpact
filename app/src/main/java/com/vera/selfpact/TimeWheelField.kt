@@ -14,28 +14,15 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import java.util.Locale
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
-internal fun TimeWheelField(
-    label: String,
-    minuteOfDay: Int,
-    onChange: (Int) -> Unit,
-    enabled: Boolean = true,
-    dateButton: (@Composable () -> Unit)? = null
-) {
+internal fun TimeWheelField(label: String, minuteOfDay: Int, onChange: (Int) -> Unit) {
     var expanded by rememberSaveable { mutableStateOf(false) }
     Column {
-        FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp),
-            itemVerticalAlignment = Alignment.CenterVertically) {
-            Text(label, style = MaterialTheme.typography.titleMedium)
-            dateButton?.invoke()
-            TextButton(onClick = { expanded = !expanded }, enabled = enabled) {
-                Icon(PactIcons.Clock, contentDescription = null, modifier = Modifier.size(18.dp))
-                Spacer(Modifier.width(4.dp))
-                Text(clockLabel(minuteOfDay))
-            }
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Text(label, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
+            TextButton(onClick = { expanded = !expanded }) { Text(clockLabel(minuteOfDay)) }
         }
-        if (expanded && enabled) TimeWheels(minuteOfDay, onChange)
+        if (expanded) TimeWheels(minuteOfDay, onChange)
     }
 }
 
