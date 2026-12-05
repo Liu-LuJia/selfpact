@@ -11,6 +11,7 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
@@ -122,6 +123,14 @@ internal fun combineDateAndTime(date: Long, hour: Int, minute: Int): Long = Cale
 }.timeInMillis
 
 @Composable
+private fun WizardGroup(content: @Composable ColumnScope.() -> Unit) {
+    Surface(modifier = Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.medium,
+        color = MaterialTheme.colorScheme.primaryContainer, contentColor = MaterialTheme.colorScheme.onSurface) {
+        Column(content = content)
+    }
+}
+
+@Composable
 internal fun NewPactWizard(
     busy: Boolean, close: () -> Unit,
     save: (String, Long, String, Long, Boolean, Int, String, String) -> Unit
@@ -166,10 +175,13 @@ internal fun NewPactWizard(
             }
         }
         if (step == 1) {
-            EntryField("承诺", title, !busy, { title = it.take(120) })
-            EntryField("备注（选填）", notes, !busy, { notes = it.take(4000) })
-            Surface(shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.primaryContainer) {
-                Column(Modifier.padding(horizontal = 12.dp)) {
+            WizardGroup {
+                EntryField("承诺", title, !busy, { title = it.take(120) }, containerColor = Color.Transparent)
+                HorizontalDivider(Modifier.padding(horizontal = 16.dp))
+                EntryField("备注（选填）", notes, !busy, { notes = it.take(4000) }, containerColor = Color.Transparent)
+            }
+            WizardGroup {
+                Column(Modifier.padding(horizontal = 16.dp)) {
                     Row(Modifier.fillMaxWidth().heightIn(min = 48.dp)
                         .toggleable(value = longTerm, enabled = !busy, role = Role.Switch,
                             onValueChange = { longTerm = it }), verticalAlignment = Alignment.CenterVertically) {

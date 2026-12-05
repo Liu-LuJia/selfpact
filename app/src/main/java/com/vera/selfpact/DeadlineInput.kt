@@ -7,6 +7,10 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.background
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import java.time.Instant
 import java.time.LocalDate
@@ -33,17 +37,10 @@ internal fun DeadlineInput(label: String, value: Long, enabled: Boolean, onChang
     var calendarOpen by rememberSaveable { mutableStateOf(false) }
     val selected = LocalDate.ofEpochDay(epochDay)
     PactDialogFrame(onDismissRequest = { editing = false }) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Text("日期", Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
-            FilledTonalButton(onClick = { calendarOpen = true }) {
-                Text("${selected.year}年${selected.monthValue}月${selected.dayOfMonth}日")
-            }
+        DeadlineValueRow("日期", "${selected.year}年${selected.monthValue}月${selected.dayOfMonth}日") {
+            calendarOpen = true
         }
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Text(label, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
-            Text(clockLabel(minutes), style = MaterialTheme.typography.titleLarge,
-                color = MaterialTheme.colorScheme.primary)
-        }
+        DeadlineValueRow(label, clockLabel(minutes))
         TimeWheels(minutes) { minutes = it }
         PactDialogActions {
             TextButton(onClick = { editing = false }) { Text("取消") }
@@ -55,6 +52,22 @@ internal fun DeadlineInput(label: String, value: Long, enabled: Boolean, onChang
         }
     }
     if (calendarOpen) DeadlineCalendar(epochDay, { calendarOpen = false }) { epochDay = it }
+}
+
+@Composable
+private fun DeadlineValueRow(label: String, value: String, onClick: (() -> Unit)? = null) {
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(label, Modifier.weight(0.45f), style = MaterialTheme.typography.titleMedium)
+        Box(Modifier.weight(0.55f).clip(MaterialTheme.shapes.medium)
+            .background(MaterialTheme.colorScheme.primaryContainer)
+            .then(if (onClick != null) Modifier.clickable(role = Role.Button, onClick = onClick) else Modifier)
+            .heightIn(min = 48.dp).padding(horizontal = 8.dp, vertical = 4.dp),
+            contentAlignment = Alignment.Center) {
+            Text(value, style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center,
+                color = MaterialTheme.colorScheme.onSurface)
+        }
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)

@@ -478,13 +478,14 @@ private fun ActionConfirmation(action: String, busy: Boolean, close: () -> Unit,
 }
 
 @Composable
-internal fun EntryField(label: String, value: String, enabled: Boolean, onChange: (String) -> Unit, single: Boolean = false) {
+internal fun EntryField(label: String, value: String, enabled: Boolean, onChange: (String) -> Unit, single: Boolean = false,
+                        containerColor: Color = MaterialTheme.colorScheme.background) {
     TextField(value = value, onValueChange = onChange, enabled = enabled, singleLine = single,
         label = { Text(label) }, modifier = Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.medium,
         colors = TextFieldDefaults.colors(focusedIndicatorColor = Color.Transparent,
             unfocusedIndicatorColor = Color.Transparent, disabledIndicatorColor = Color.Transparent,
-            focusedContainerColor = MaterialTheme.colorScheme.background,
-            unfocusedContainerColor = MaterialTheme.colorScheme.background))
+            focusedContainerColor = containerColor,
+            disabledContainerColor = containerColor, unfocusedContainerColor = containerColor))
 }
 
 @Composable
