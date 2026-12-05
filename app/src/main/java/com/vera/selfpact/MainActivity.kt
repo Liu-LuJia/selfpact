@@ -223,8 +223,15 @@ private fun SettingSlider(title: String, value: Float, range: ClosedFloatingPoin
 }
 
 @Composable
+private fun SettingsLinkGroup(a: AppearanceStore, content: @Composable ColumnScope.() -> Unit) {
+    Surface(shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surface) {
+        Column(Modifier.fillMaxWidth().padding(horizontal = (12 * a.spacing).dp), content = content)
+    }
+}
+
+@Composable
 private fun SettingsLink(title:String,onClick:()->Unit) {
-    Row(Modifier.fillMaxWidth().heightIn(min=43.dp).clip(MaterialTheme.shapes.small).clickable(onClick=onClick)
+    Row(Modifier.fillMaxWidth().clip(MaterialTheme.shapes.small).clickable(onClick=onClick).heightIn(min=48.dp)
         .padding(horizontal=4.dp), verticalAlignment=Alignment.CenterVertically) {
         Text(title,style=MaterialTheme.typography.titleMedium,modifier=Modifier.weight(1f))
         Icon(PactIcons.Chevron,contentDescription=null,tint=MaterialTheme.colorScheme.onSurfaceVariant)
@@ -233,16 +240,16 @@ private fun SettingsLink(title:String,onClick:()->Unit) {
 
 @Composable
 internal fun SettingsPage(a: AppearanceStore, open:(Int)->Unit) {
-    SoftCard(a) {
+    SettingsLinkGroup(a) {
         SettingsLink("外观主题"){open(6)}
     }
-    SoftCard(a) {
+    SettingsLinkGroup(a) {
         SettingsLink("规则"){open(3)}
         SettingsLink("结算项目"){open(4)}
     }
-    SoftCard(a) { SettingsLink("通知提醒"){open(7)} }
-    SoftCard(a) { SettingsLink("核对来源"){open(10)} }
-    SoftCard(a) { SettingsLink("数据管理"){open(9)} }
+    SettingsLinkGroup(a) { SettingsLink("通知提醒"){open(7)} }
+    SettingsLinkGroup(a) { SettingsLink("核对来源"){open(10)} }
+    SettingsLinkGroup(a) { SettingsLink("数据管理"){open(9)} }
 }
 
 @Composable
@@ -272,7 +279,7 @@ internal fun AppearanceSettingsPage(a: AppearanceStore, openWidgetAppearance:()-
         }
         TextButton(onClick = { resetDialog = true }) { Text("恢复默认外观") }
     }
-    SoftCard(a) { SettingsLink("小组件外观",openWidgetAppearance) }
+    SettingsLinkGroup(a) { SettingsLink("小组件外观",openWidgetAppearance) }
     if(chooseColor)AppearanceColorPicker(a.hex,{chooseColor=false}){
         a.updateHex(it);chooseColor=false
     }

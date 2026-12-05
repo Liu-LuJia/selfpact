@@ -7,7 +7,7 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.background
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
@@ -56,13 +56,14 @@ internal fun DeadlineInput(label: String, value: Long, enabled: Boolean, onChang
 
 @Composable
 private fun DeadlineValueRow(label: String, value: String, onClick: (() -> Unit)? = null) {
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
+    val row = if (onClick == null) Modifier else Modifier
+        .clickable(role = Role.Button, onClick = onClick).heightIn(min = 48.dp)
+    Row(Modifier.fillMaxWidth().then(row), verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(label, Modifier.weight(0.45f), style = MaterialTheme.typography.titleMedium)
-        Box(Modifier.weight(0.55f).clip(MaterialTheme.shapes.medium)
-            .background(MaterialTheme.colorScheme.primaryContainer)
-            .then(if (onClick != null) Modifier.clickable(role = Role.Button, onClick = onClick) else Modifier)
-            .heightIn(min = 48.dp).padding(horizontal = 8.dp, vertical = 4.dp),
+        Text(label, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
+        Box(Modifier.weight(1f).wrapContentWidth(Alignment.End).widthIn(max = 152.dp).fillMaxWidth()
+            .background(MaterialTheme.colorScheme.primaryContainer, CircleShape)
+            .heightIn(min = 28.dp).padding(horizontal = 10.dp, vertical = 3.dp),
             contentAlignment = Alignment.Center) {
             Text(value, style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center,
                 color = MaterialTheme.colorScheme.onSurface)
