@@ -29,21 +29,22 @@ internal fun SettlementReminderSettings(a: AppearanceStore, reminders: Settlemen
             Switch(checked = reminders.enabled, onCheckedChange = reminders::updateEnabled)
         }
         val nextDay = if (reminders.start > reminders.end) "次日 " else ""
-        BubbleChoice("结算时段", "${clockLabel(reminders.start)} — $nextDay${clockLabel(reminders.end)}") { editing = true }
+        Row(Modifier.fillMaxWidth().clickable { editing = true }.heightIn(min = 48.dp),
+            verticalAlignment = Alignment.CenterVertically) {
+            Text("结算时段", Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
+            Text("${clockLabel(reminders.start)} — $nextDay${clockLabel(reminders.end)}",
+                style = MaterialTheme.typography.bodyLarge)
+            Icon(PactIcons.Chevron, contentDescription = null, modifier = Modifier.size(20.dp))
+        }
     }
     if (editing) {
-        val start = rememberTimePickerState(reminders.start / 60, reminders.start % 60, true)
-        val end = rememberTimePickerState(reminders.end / 60, reminders.end % 60, true)
-        var selected by rememberSaveable { mutableStateOf(0) }
+        var startMinute by rememberSaveable { mutableIntStateOf(reminders.start) }
+        var endMinute by rememberSaveable { mutableIntStateOf(reminders.end) }
         var error by remember { mutableStateOf("") }
         PactDialogFrame(onDismissRequest = { editing = false }) {
             Text("结算时段", style = MaterialTheme.typography.titleLarge)
-            val startMinute = start.hour * 60 + start.minute
-            val endMinute = end.hour * 60 + end.minute
-            ChoiceRow(listOf("开始 ${clockLabel(startMinute)}", "结束 ${clockLabel(endMinute)}"), selected) { selected = it }
-            key(selected) { Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                TimeInput(state = if (selected == 0) start else end)
-            } }
+            TimeWheelField("开始", startMinute, { startMinute = it; error = "" })
+            TimeWheelField("结束", endMinute, { endMinute = it; error = "" })
             if (startMinute > endMinute) Muted("结束时间为次日。")
             if (error.isNotEmpty()) Text(error, color = MaterialTheme.colorScheme.error)
             PactDialogActions {
@@ -125,20 +126,15 @@ internal fun combineDateAndTime(date: Long, hour: Int, minute: Int): Long = Cale
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun DeadlineInput(label: String, date: Long, time: TimePickerState, enabled: Boolean, onDate: (Long) -> Unit) {
-    var keyboard by rememberSaveable { mutableStateOf(true) }
+internal fun DeadlineInput(label: String, date: Long, minutes: Int, enabled: Boolean,
+                          onMinutes: (Int) -> Unit, onDate: (Long) -> Unit) {
     var calendarOpen by rememberSaveable { mutableStateOf(false) }
-    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(label, style = MaterialTheme.typography.titleMedium)
-        TextButton(enabled = enabled, onClick = { calendarOpen = true }) {
-            val day = pactTime(date).take(10)
-            Text(day + if (day == pactTime(minuteNow()).take(10)) " · 今天 ▾" else " ▾")
+    TimeWheelField(label, minutes, onMinutes, enabled, dateButton = {
+        TextButton(enabled = enabled, onClick = { calendarOpen = true },
+            contentPadding = PaddingValues(horizontal = 6.dp)) {
+            Text(pactTime(date).take(10))
         }
-        if (keyboard) TimeInput(state = time) else TimePicker(state = time, layoutType = TimePickerLayoutType.Vertical)
-        TextButton(onClick = { keyboard = !keyboard }, enabled = enabled, modifier = Modifier.align(Alignment.Start)) {
-            Text(if (keyboard) "表盘" else "键盘")
-        }
-    }
+    })
     if (calendarOpen) {
         // Material date pickers use UTC midnight for the selected calendar day.
         val initial = remember { Instant.ofEpochMilli(date).atZone(ZoneId.systemDefault()).toLocalDate()
@@ -187,10 +183,10 @@ internal fun NewPactWizard(
     var date by rememberSaveable { mutableStateOf(initialDue) }
     var penaltyDate by rememberSaveable { mutableStateOf(initialPenalty) }
     var validation by remember { mutableStateOf("") }
-    val taskTime = rememberTimePickerState(taskCalendar.get(Calendar.HOUR_OF_DAY), taskCalendar.get(Calendar.MINUTE), true)
-    val penaltyTime = rememberTimePickerState(penaltyCalendar.get(Calendar.HOUR_OF_DAY), penaltyCalendar.get(Calendar.MINUTE), true)
-    val due = combineDateAndTime(date, taskTime.hour, taskTime.minute)
-    val penaltyDue = combineDateAndTime(penaltyDate, penaltyTime.hour, penaltyTime.minute)
+    var taskTime by rememberSaveable { mutableIntStateOf(taskCalendar.get(Calendar.HOUR_OF_DAY) * 60 + taskCalendar.get(Calendar.MINUTE)) }
+    var penaltyTime by rememberSaveable { mutableIntStateOf(penaltyCalendar.get(Calendar.HOUR_OF_DAY) * 60 + penaltyCalendar.get(Calendar.MINUTE)) }
+    val due = combineDateAndTime(date, taskTime / 60, taskTime % 60)
+    val penaltyDue = combineDateAndTime(penaltyDate, penaltyTime / 60, penaltyTime % 60)
     LaunchedEffect(title, text, notes, longTerm, hours, due, penaltyDue, step, busy) {
         if (!busy) draft.edit().putString("title", title).putString("standard", title)
             .putString("notes", notes).putString("text", text).putBoolean("longTerm", longTerm).putString("hours", hours)
@@ -212,7 +208,7 @@ internal fun NewPactWizard(
                 Text("长期合约", modifier = Modifier.weight(1f))
                 Switch(checked = longTerm, onCheckedChange = { longTerm = it }, enabled = !busy)
             }
-            if (!longTerm) key("task-deadline") { DeadlineInput("承诺截止", date, taskTime, !busy) { date = it } }
+            if (!longTerm) key("task-deadline") { DeadlineInput("承诺截止", date, taskTime, !busy, { taskTime = it }) { date = it } }
         } else {
             EntryField("处罚", text, !busy, { text = it.take(4000) })
             if (longTerm) {
@@ -220,7 +216,7 @@ internal fun NewPactWizard(
                     { hours = it.filter(Char::isDigit).take(3) }, single = true)
                 Muted("登记违约后起算，1～720 小时。")
             } else key("penalty-deadline") {
-                DeadlineInput("处罚截止", penaltyDate, penaltyTime, !busy) { penaltyDate = it }
+                DeadlineInput("处罚截止", penaltyDate, penaltyTime, !busy, { penaltyTime = it }) { penaltyDate = it }
             }
         }
         if (validation.isNotEmpty()) Text(validation, color = MaterialTheme.colorScheme.error)

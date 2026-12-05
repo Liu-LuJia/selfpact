@@ -2,7 +2,7 @@ package com.vera.selfpact
 
 import android.content.Intent
 import android.net.Uri
-import android.app.TimePickerDialog
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.*
@@ -197,15 +197,26 @@ internal fun ReviewSourceSettings(a:AppearanceStore, navigation:NavigationSettin
             }
         }
         if(interval==-1) {
-            Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
-                Text("每日读取时间",modifier=Modifier.weight(1f))
-                TextButton(onClick={
-                    TimePickerDialog(uiContext,{_,hour,minute->
-                        store.setDailyMinute(hour*60+minute)
+            var editing by rememberSaveable { mutableStateOf(false) }
+            var draftMinute by rememberSaveable { mutableIntStateOf(dailyMinute) }
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Text("每日读取时间", modifier = Modifier.weight(1f))
+                TextButton(onClick = {
+                    if (!editing) draftMinute = dailyMinute
+                    editing = !editing
+                }) { Text(clockLabel(if (editing) draftMinute else dailyMinute)) }
+            }
+            if (editing) {
+                TimeWheels(draftMinute) { draftMinute = it }
+                PactDialogActions {
+                    TextButton(onClick = { editing = false }) { Text("取消") }
+                    TextButton(onClick = {
+                        store.setDailyMinute(draftMinute)
                         ReviewDailyScheduler.schedule(context)
                         revision++
-                    },dailyMinute/60,dailyMinute%60,true).show()
-                }){Text("%02d:%02d".format(dailyMinute/60,dailyMinute%60))}
+                        editing = false
+                    }) { Text("保存") }
+                }
             }
         }
         Muted(if(interval==-1)"每日定时尝试后台读取；受手机省电策略影响，可能延迟执行。" else "打开核对页和返回前台时读取一次；分钟间隔只在核对页前台生效。")

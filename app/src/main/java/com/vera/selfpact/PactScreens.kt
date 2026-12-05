@@ -481,22 +481,11 @@ private fun ActionConfirmation(action: String, busy: Boolean, close: () -> Unit,
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun DateTimeChoice(label: String, value: Long, enabled: Boolean = true, onChange: (Long) -> Unit) {
-    var showing by rememberSaveable { mutableStateOf(false) }
-    BubbleChoice(label, pactTime(value), enabled) { showing = true }
-    if (showing) {
-        val initial = remember { Calendar.getInstance().apply { timeInMillis = value } }
-        var date by rememberSaveable { mutableStateOf(value) }
-        val time = rememberTimePickerState(initial.get(Calendar.HOUR_OF_DAY), initial.get(Calendar.MINUTE), true)
-        PactDialogFrame(onDismissRequest = { showing = false }) {
-            DeadlineInput(label, date, time, true) { date = it }
-            PactDialogActions {
-                TextButton(onClick = { showing = false }) { Text("取消") }
-                FilledTonalButton(onClick = {
-                    onChange(combineDateAndTime(date, time.hour, time.minute)); showing = false
-                }, shape = MaterialTheme.shapes.medium) { Text("确定") }
-            }
-        }
-    }
+    val calendar = remember(value) { Calendar.getInstance().apply { timeInMillis = value } }
+    val minutes = calendar.get(Calendar.HOUR_OF_DAY) * 60 + calendar.get(Calendar.MINUTE)
+    DeadlineInput(label, value, minutes, enabled,
+        onMinutes = { onChange(combineDateAndTime(value, it / 60, it % 60)) },
+        onDate = { onChange(combineDateAndTime(it, minutes / 60, minutes % 60)) })
 }
 
 @Composable
