@@ -1,6 +1,7 @@
 package com.vera.selfpact
 
 import android.content.Context
+import android.content.SharedPreferences
 import androidx.compose.foundation.background
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.ui.semantics.Role
@@ -133,29 +134,47 @@ private fun WizardGroup(content: @Composable ColumnScope.() -> Unit) {
 @Composable
 internal fun NewPactWizard(
     busy: Boolean, close: () -> Unit,
-    save: (String, Long, String, Long, Boolean, Int, String, String) -> Unit
+    persistDraft: Boolean = true, submit: (() -> Unit) -> Unit
 ) {
     val context = LocalContext.current.applicationContext
-    val draft = remember { context.getSharedPreferences("selfpact_new_pact_draft", Context.MODE_PRIVATE) }
+    val draft = remember(persistDraft) {
+        if (persistDraft) context.getSharedPreferences("selfpact_new_pact_draft", Context.MODE_PRIVATE) else null
+    }
+    NewPactForm(busy, close, draft) { title, due, penalty, penaltyDue, recurring, hours, key, notes ->
+        submit {
+            PactRepository.shared(context).create(title, title, due, penalty, penaltyDue, recurring, hours, key, notes)
+            draft?.edit()?.clear()?.commit()
+        }
+    }
+}
+
+@Composable
+private fun NewPactForm(
+    busy: Boolean, close: () -> Unit, draft: SharedPreferences?,
+    save: (String, Long, String, Long, Boolean, Int, String, String) -> Unit
+) {
     val requestKey = rememberSaveable {
-        draft.getString("requestKey", null) ?: UUID.randomUUID().toString().also {
-            draft.edit().putString("requestKey", it).apply()
+        draft?.getString("requestKey", null) ?: UUID.randomUUID().toString().also {
+            draft?.edit()?.putString("requestKey", it)?.apply()
         }
     }
     val endToday = remember { combineDateAndTime(minuteNow(), 23, 59) }
-    val initialDue = remember { draft.getLong("due", (minuteNow() + HOUR_MS).coerceAtMost(endToday)) }
-    val initialPenalty = remember { draft.getLong("penaltyDue", endToday) }
-    var step by rememberSaveable { mutableStateOf(draft.getInt("wizardStep", 1).coerceIn(1, 2)) }
-    var title by rememberSaveable { mutableStateOf(draft.getString("title", "").orEmpty()) }
-    var text by rememberSaveable { mutableStateOf(draft.getString("text", "").orEmpty()) }
-    var notes by rememberSaveable { mutableStateOf(draft.getString("notes", "").orEmpty()) }
-    var longTerm by rememberSaveable { mutableStateOf(draft.getBoolean("longTerm", false)) }
-    var hours by rememberSaveable { mutableStateOf(draft.getString("hours", "24").orEmpty()) }
+    val initialDue = remember {
+        val fallback = (minuteNow() + HOUR_MS).coerceAtMost(endToday)
+        draft?.getLong("due", fallback) ?: fallback
+    }
+    val initialPenalty = remember { draft?.getLong("penaltyDue", endToday) ?: endToday }
+    var step by rememberSaveable { mutableStateOf((draft?.getInt("wizardStep", 1) ?: 1).coerceIn(1, 2)) }
+    var title by rememberSaveable { mutableStateOf(draft?.getString("title", "").orEmpty()) }
+    var text by rememberSaveable { mutableStateOf(draft?.getString("text", "").orEmpty()) }
+    var notes by rememberSaveable { mutableStateOf(draft?.getString("notes", "").orEmpty()) }
+    var longTerm by rememberSaveable { mutableStateOf(draft?.getBoolean("longTerm", false) ?: false) }
+    var hours by rememberSaveable { mutableStateOf(draft?.getString("hours", "24") ?: "24") }
     var due by rememberSaveable { mutableLongStateOf(initialDue / MINUTE_MS * MINUTE_MS) }
     var penaltyDue by rememberSaveable { mutableLongStateOf(initialPenalty / MINUTE_MS * MINUTE_MS) }
     var validation by remember { mutableStateOf("") }
     LaunchedEffect(title, text, notes, longTerm, hours, due, penaltyDue, step, busy) {
-        if (!busy) draft.edit().putString("title", title).putString("standard", title)
+        if (!busy && draft != null) draft.edit().putString("title", title).putString("standard", title)
             .putString("notes", notes).putString("text", text).putBoolean("longTerm", longTerm).putString("hours", hours)
             .putLong("due", due).putLong("penaltyDue", penaltyDue).putInt("wizardStep", step).apply()
     }

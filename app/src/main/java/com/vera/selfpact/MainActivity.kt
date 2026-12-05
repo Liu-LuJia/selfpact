@@ -73,12 +73,7 @@ class MainActivity : ComponentActivity() {
         readNotification(intent)
         setContent {
             val appearance = remember { AppearanceStore(applicationContext) }
-            val systemDark = isSystemInDarkTheme()
-            val dark = when (appearance.mode) {
-                "light" -> false
-                "dark" -> true
-                else -> systemDark
-            }
+            val dark = appearance.useDarkTheme()
             SideEffect {
                 val transparent = android.graphics.Color.TRANSPARENT
                 enableEdgeToEdge(
@@ -139,7 +134,14 @@ private fun readableAccent(source: Color, background: Color): Color {
 }
 
 @Composable
-private fun SelfPactTheme(a: AppearanceStore, dark: Boolean, content: @Composable () -> Unit) {
+internal fun AppearanceStore.useDarkTheme(): Boolean = when (mode) {
+    "light" -> false
+    "dark" -> true
+    else -> isSystemInDarkTheme()
+}
+
+@Composable
+internal fun SelfPactTheme(a: AppearanceStore, dark: Boolean, content: @Composable () -> Unit) {
     val background = if (dark) Color(0xFF000000) else Color(0xFFF5F6F8)
     val surface = if (dark) Color(0xFF191919) else Color.White
     val text = if (dark) Color(0xFFE8EAED) else Color(0xFF292E33)

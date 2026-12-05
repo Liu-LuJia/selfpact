@@ -11,6 +11,7 @@ android {
 
     defaultConfig {
         applicationId = providers.gradleProperty("selfpact.testApplicationId").orElse("com.vera.selfpact").get()
+        resValue("string", "shortcut_target_package", applicationId!!)
         minSdk = 26
         targetSdk = 37
         versionCode = 13
@@ -39,6 +40,7 @@ android {
         targetCompatibility = JavaVersion.VERSION_11
     }
     buildFeatures {
+        resValues = true
         compose = true
     }
 }

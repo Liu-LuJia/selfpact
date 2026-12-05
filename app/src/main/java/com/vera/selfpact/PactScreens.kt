@@ -197,12 +197,7 @@ internal fun LedgerApp(a: AppearanceStore, foreground: Boolean, notificationOpen
     val selected = data?.pacts?.find { it.id == selectedId }
     val responsibility = data?.responsibilities?.find { it.id == selectedId }
     if (dialog == "create") {
-        NewPactWizard(busy, close = { if (!busy) dialog = "" }) { title, due, penalty, penaltyDue, longTerm, hours, requestKey, notes ->
-            submit {
-                repo.create(title, title, due, penalty, penaltyDue, longTerm, hours, requestKey, notes)
-                context.getSharedPreferences("selfpact_new_pact_draft", Context.MODE_PRIVATE).edit().clear().commit()
-            }
-        }
+        NewPactWizard(busy, close = { if (!busy) dialog = "" }, submit = ::submit)
     } else if (dialog == "notes" && selected != null) {
         NotesEditor(selected, busy, { if (!busy) dialog = "" }) { notes ->
             submit { repo.updateNotes(selected.id, notes) }

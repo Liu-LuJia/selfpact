@@ -1,3 +1,4 @@
 <resources>
     <string name="app_name">SelfPact</string>
+    <string name="shortcut_create_label">新建承诺</string>
 </resources>

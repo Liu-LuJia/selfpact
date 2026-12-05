@@ -33,7 +33,18 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
         </activity>
+
+        <!-- Static shortcuts clear their first task. Keep that task separate from both editors. -->
+        <activity android:name=".CreateShortcutEntryActivity"
+            android:exported="true" android:taskAffinity="" android:excludeFromRecents="true"
+            android:theme="@android:style/Theme.NoDisplay" />
+        <activity android:name=".QuickCreateActivity"
+            android:exported="false" android:taskAffinity="${applicationId}.quickCreate"
+            android:launchMode="singleTask" android:excludeFromRecents="true"
+            android:theme="@style/Theme.SelfPact.QuickCreate"
+            android:windowSoftInputMode="adjustResize|stateAlwaysHidden" />
 
         <receiver android:name=".PactAlarmReceiver" android:exported="false" />
         <receiver android:name=".ReviewDailyReceiver" android:exported="false" />
