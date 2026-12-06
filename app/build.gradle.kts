@@ -3,6 +3,30 @@ plugins {
     alias(libs.plugins.kotlin.compose)
 }
 
+abstract class GenerateShortcutResource : DefaultTask() {
+    @get:InputFile
+    @get:PathSensitive(PathSensitivity.RELATIVE)
+    abstract val template: RegularFileProperty
+
+    @get:Input abstract val packageName: Property<String>
+    @get:OutputDirectory abstract val outputDir: DirectoryProperty
+
+    @TaskAction fun generate() {
+        val file = outputDir.file("xml/shortcuts.xml").get().asFile
+        file.parentFile.mkdirs()
+        file.writeText(template.get().asFile.readText().replace("__APPLICATION_ID__", packageName.get()))
+    }
+}
+
+androidComponents.onVariants { variant ->
+    // ShortcutService parses intent attributes with system resources. Embed the actual package.
+    val generator = tasks.register<GenerateShortcutResource>("generate${variant.name.replaceFirstChar { it.uppercase() }}ShortcutResource") {
+        template.set(layout.projectDirectory.file("src/main/shortcut/shortcuts.xml"))
+        packageName.set(variant.applicationId)
+    }
+    variant.sources.res?.addGeneratedSourceDirectory(generator, GenerateShortcutResource::outputDir)
+}
+
 android {
     namespace = "com.vera.selfpact"
     compileSdk {
@@ -11,7 +35,7 @@ android {
 
     defaultConfig {
         applicationId = providers.gradleProperty("selfpact.testApplicationId").orElse("com.vera.selfpact").get()
-        resValue("string", "shortcut_target_package", applicationId!!)
+
         minSdk = 26
         targetSdk = 37
         versionCode = 13
@@ -40,7 +64,7 @@ android {
         targetCompatibility = JavaVersion.VERSION_11
     }
     buildFeatures {
-        resValues = true
+
         compose = true
     }
 }
